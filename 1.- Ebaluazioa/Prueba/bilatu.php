@@ -6,15 +6,14 @@ include 'header.php';
 
 $enviado = false;
 $mezua = "";
-$mezuaT = "";
 
 if (isset($_POST["bidali"])) {
     $enviado = true;
     if (isset($_POST["izenburua"])) {
         if (!empty($_POST["izenburua"])) {
-            $serie_izenburua = $_POST["izenburua"];
+            $serie_izenburua = trim($_POST["izenburua"]);
         } else {
-            $mezuaT = "Ez da izenbururik sartu";
+            $mezua = "Ez da izenbururik sartu";
         }
     }
 }
@@ -30,13 +29,19 @@ if (isset($_POST["bidali"])) {
 
         <input type="submit" name="bidali" value="Bidali">
     </form>
-<?php if ($enviado) { ?>
-    <?php include 'datuak.php';
+<?php if (!empty($mezua)) { ?>
+
+    <?php echo $mezua; ?>
+    
+<?php } elseif ($enviado) { ?>
+
+    <?php 
+    include 'datuak.php';
     global $series;
     $aurkituta = false;
 
     foreach ($series as $serie) {
-        if (str_contains($serie['izenburua'], $serie_izenburua)) {
+        if (stripos($serie['izenburua'], $serie_izenburua) !== false) {
             $aurkituta = true;
             $egoera = $serie['amaituta'] ? "Bukatuta" : "Martxan";
             echo"<br>";
@@ -56,10 +61,7 @@ if (isset($_POST["bidali"])) {
     }
 
     ?>
-<?php } else { ?>
-        echo"Ez da izenbururrik bidali";
 <?php } ?>
-
 <?php
 include 'footer.php';
 ?>

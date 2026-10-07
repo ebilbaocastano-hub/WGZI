@@ -1,3 +1,6 @@
+<?php 
+    session_start();
+?>
 <!DOCTYPE html>
 <html lang="eu">
 
@@ -16,10 +19,15 @@
             <nav>
                 <a href="index.php">Hasiera</a>
                 <a href="bilatu.php">Bilatu</a>
-                <a href="#">Seriea gehitu</a>
+                <?php if(isset($_SESSION["erabiltzailea"])){  ?>
+                <a href="gehitu.php">Seriea gehitu</a>
+                <?php } else{  ?>
                 <a href="estatistikak.php">Estatistikak</a>
                 <a href="login.php">Login</a>
+                <?php } ?>
+                <?php if(isset($_SESSION["erabiltzailea"])){  ?>
                 <a href="logout.php">Logout</a>
+                <?php } ?>
             </nav>
         </div>
     </header>
