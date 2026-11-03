@@ -1,11 +1,5 @@
 <?php
-        session_start();
+session_start();
+require_once 'functions/functions.php';
 
-        unset($_SESSION['erabiltzailea']);
-        unset($_SESSION['pasahitza']);
-
-        session_unset();
-        session_destroy();
-        header('Location: hasiera.php');
-        exit;
-?>
+logoutLibraryUser();

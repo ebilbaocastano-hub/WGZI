@@ -1,16 +1,9 @@
 <?php 
 session_start();
 
-if (!isset($_SESSION['erabiltzailea'])) {
-    header('Location: hasiera.php');
-    exit;
-}
-
-require_once 'funtzioak/funtzioak.php';
-
-if (!isset($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
+require_once 'functions/functions.php';
+requireAuthenticatedUser();
+$csrfToken = getCsrfToken();
 
 $errorea = '';
 $mezua = $_SESSION['liburukontsulta_mezua'] ?? '';
@@ -19,11 +12,11 @@ $editatzekoLiburua = null;
 $liburuak = [];
 
 try {
-    $db = connectDB('db_liburutegia');
+    $db = libraryDatabase();
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $token = $_POST['csrf_token'] ?? '';
-        if (!hash_equals($_SESSION['csrf_token'], $token)) {
+        if (!isValidCsrfToken($token)) {
             throw new RuntimeException('Eskaera baliogabea. Berritu orria eta saiatu berriro.');
         }
 
@@ -34,8 +27,7 @@ try {
         }
 
         if ($ekintza === 'ezabatu') {
-            $kontsulta = $db->prepare('DELETE FROM liburuak WHERE kodea = :kodea');
-            $kontsulta->execute(['kodea' => $kodea]);
+            deleteLibraryBook($db, $kodea);
             $_SESSION['liburukontsulta_mezua'] = 'Liburua ezabatu da.';
             header('Location: liburukontsulta.php');
             exit;
@@ -49,15 +41,7 @@ try {
                 throw new RuntimeException('Egiaztatu izenburua, autorea eta eskuragarritasuna.');
             }
 
-            $kontsulta = $db->prepare(
-                'UPDATE liburuak SET titulua = :titulua, autorea = :autorea, eskuragarri = :eskuragarri WHERE kodea = :kodea'
-            );
-            $kontsulta->execute([
-                'titulua' => $titulua,
-                'autorea' => $autorea,
-                'eskuragarri' => $eskuragarri,
-                'kodea' => $kodea,
-            ]);
+            updateLibraryBook($db, $kodea, $titulua, $autorea, $eskuragarri);
             $_SESSION['liburukontsulta_mezua'] = 'Liburuaren datuak eguneratu dira.';
             header('Location: liburukontsulta.php');
             exit;
@@ -69,13 +53,11 @@ try {
     if (isset($_GET['aldatu'])) {
         $kodea = filter_var($_GET['aldatu'], FILTER_VALIDATE_INT);
         if ($kodea) {
-            $kontsulta = $db->prepare('SELECT kodea, titulua, autorea, eskuragarri FROM liburuak WHERE kodea = :kodea');
-            $kontsulta->execute(['kodea' => $kodea]);
-            $editatzekoLiburua = $kontsulta->fetch();
+            $editatzekoLiburua = getLibraryBookById($db, $kodea);
         }
     }
 
-    $liburuak = $db->query('SELECT kodea, titulua, autorea, eskuragarri FROM liburuak ORDER BY kodea')->fetchAll();
+    $liburuak = getLibraryBooks($db);
 } catch (RuntimeException $e) {
     $errorea = $e->getMessage();
 } catch (PDOException $e) {
@@ -83,7 +65,8 @@ try {
     $errorea = 'Ezin izan dira liburuak kargatu edo aldatu.';
 }
 
-include 'edukiera/header.php'; ?>
+include 'includes/header.php'; ?>
+
 <main class="book-list-page">
     <h2>LIBURUEN KONTSULTA</h2>
     <div class="book-list-add">
@@ -91,23 +74,23 @@ include 'edukiera/header.php'; ?>
     </div>
 
     <?php if ($mezua !== '') { ?>
-        <p class="book-notice book-notice-success"><?= htmlspecialchars($mezua, ENT_QUOTES, 'UTF-8') ?></p>
+        <p class="book-notice book-notice-success"><?= liburutegiaEscape($mezua) ?></p>
     <?php } ?>
     <?php if ($errorea !== '') { ?>
-        <p class="book-notice book-notice-error"><?= htmlspecialchars($errorea, ENT_QUOTES, 'UTF-8') ?></p>
+        <p class="book-notice book-notice-error"><?= liburutegiaEscape($errorea) ?></p>
     <?php } ?>
 
     <?php if ($editatzekoLiburua) { ?>
         <section class="book-edit-panel">
             <h3>Liburua aldatu</h3>
             <form method="post" action="liburukontsulta.php">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="csrf_token" value="<?= liburutegiaEscape($csrfToken) ?>">
                 <input type="hidden" name="ekintza" value="aldatu">
                 <input type="hidden" name="kodea" value="<?= (int) $editatzekoLiburua['kodea'] ?>">
                 <label for="titulua">Izenburua</label>
-                <input type="text" name="titulua" id="titulua" minlength="4" maxlength="50" required value="<?= htmlspecialchars($editatzekoLiburua['titulua'], ENT_QUOTES, 'UTF-8') ?>">
+                <input type="text" name="titulua" id="titulua" minlength="4" maxlength="50" required value="<?= liburutegiaEscape($editatzekoLiburua['titulua']) ?>">
                 <label for="autorea">Autorea</label>
-                <input type="text" name="autorea" id="autorea" required value="<?= htmlspecialchars($editatzekoLiburua['autorea'], ENT_QUOTES, 'UTF-8') ?>">
+                <input type="text" name="autorea" id="autorea" required value="<?= liburutegiaEscape($editatzekoLiburua['autorea']) ?>">
                 <label for="eskuragarri">Eskuragarri?</label>
                 <select name="eskuragarri" id="eskuragarri">
                     <option value="1" <?= (int) $editatzekoLiburua['eskuragarri'] === 1 ? 'selected' : '' ?>>Bai</option>
@@ -138,13 +121,13 @@ include 'edukiera/header.php'; ?>
                     <?php foreach ($liburuak as $liburua) { ?>
                         <tr>
                             <td><?= (int) $liburua['kodea'] ?></td>
-                            <td><?= htmlspecialchars($liburua['titulua'], ENT_QUOTES, 'UTF-8') ?></td>
-                            <td><?= htmlspecialchars($liburua['autorea'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= liburutegiaEscape($liburua['titulua']) ?></td>
+                            <td><?= liburutegiaEscape($liburua['autorea']) ?></td>
                             <td><?= (int) $liburua['eskuragarri'] === 1 ? 'Bai' : 'Ez' ?></td>
                             <td class="book-actions">
                                 <a class="orange-button" href="liburukontsulta.php?aldatu=<?= (int) $liburua['kodea'] ?>">Aldatu</a>
                                 <form method="post" action="liburukontsulta.php" onsubmit="return confirm('Ziur liburu hau ezabatu nahi duzula?');">
-                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <input type="hidden" name="csrf_token" value="<?= liburutegiaEscape($csrfToken) ?>">
                                     <input type="hidden" name="ekintza" value="ezabatu">
                                     <input type="hidden" name="kodea" value="<?= (int) $liburua['kodea'] ?>">
                                     <button class="orange-button" type="submit">Ezabatu</button>
@@ -161,4 +144,4 @@ include 'edukiera/header.php'; ?>
         </table>
     </div>
 </main>
-<?php include 'edukiera/footer.php';?>
+<?php include 'includes/footer.php';?>

@@ -228,6 +228,76 @@ input{
     padding: 8px 25px 30px;
 }
 
+.book-search-page {
+    max-width: 1100px;
+    padding: 8px 25px 30px;
+}
+
+.book-search-page h2 {
+    margin: 0 0 18px;
+    font-size: 22px;
+}
+
+.book-search-description {
+    margin: 0 0 22px;
+}
+
+.book-search-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding: 16px;
+    background-color: white;
+}
+
+.book-search-field {
+    display: grid;
+    gap: 6px;
+    flex: 1 1 180px;
+}
+
+.book-search-field input {
+    min-width: 0;
+    padding: 8px;
+}
+
+.book-search-availability {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.book-search-availability legend {
+    margin-bottom: 6px;
+}
+
+.book-search-availability label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.book-search-availability input {
+    margin: 0;
+}
+
+.book-search-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.book-search-summary {
+    margin: 0 0 12px;
+    padding: 12px 16px;
+    border-radius: 4px;
+    background-color: white;
+}
+
 .book-list-page h2 {
     margin: 0 0 8px;
     font-size: 22px;
@@ -353,6 +423,20 @@ input{
     .book-list-page {
         padding-right: 14px;
         padding-left: 14px;
+    }
+
+    .book-search-page {
+        padding-right: 14px;
+        padding-left: 14px;
+    }
+
+    .book-search-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .book-search-availability {
+        flex-wrap: wrap;
     }
 
     .book-table {
