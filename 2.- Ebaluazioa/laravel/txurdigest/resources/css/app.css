@@ -1,0 +1,302 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+:root {
+    color-scheme: light;
+    --ink: #172554;
+    --muted: #64748b;
+    --blue: #2563eb;
+    --purple: #7c3aed;
+    --pink: #ec4899;
+    --surface: #ffffff;
+    --line: #e2e8f0;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    max-width: 70rem;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 2rem clamp(1rem, 4vw, 3rem);
+    background:
+        radial-gradient(ellipse at 5% 5%, #fbcfe8 0, transparent 26rem),
+        radial-gradient(ellipse at 95% 15%, #bfdbfe 0, transparent 28rem),
+        #f8fafc;
+    color: var(--ink);
+    font: 1rem/1.65 system-ui, sans-serif;
+}
+
+header nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: .65rem;
+    border: 1px solid rgb(255 255 255 / 70%);
+    border-radius: 1.25rem;
+    background: #172554;
+    box-shadow: 0 14px 35px rgb(23 37 84 / 16%);
+}
+
+header nav a {
+    padding: .65rem 1rem;
+    border-radius: .8rem;
+    color: #dbeafe;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color .18s ease, color .18s ease, transform .18s ease;
+}
+
+header nav a:first-child {
+    margin-right: auto;
+    color: #fff;
+    font-size: 1.2rem;
+    letter-spacing: -.03em;
+}
+
+header nav a:hover,
+header nav a:focus-visible {
+    background: #334a80;
+    color: #fff;
+}
+
+header nav a:first-child::before {
+    margin-right: .55rem;
+    color: #f9a8d4;
+}
+
+main {
+    margin-block: 2rem;
+    padding: clamp(1.5rem, 5vw, 3.25rem);
+    border: 1px solid rgb(255 255 255 / 85%);
+    border-radius: 1.75rem;
+    background: var(--surface);
+    box-shadow: 0 24px 60px rgb(30 41 59 / 9%);
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+    color: var(--ink);
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 850;
+    letter-spacing: -.055em;
+    line-height: 1.1;
+}
+
+main > p {
+    color: var(--muted);
+}
+
+a {
+    color: var(--blue);
+    font-weight: 700;
+    text-underline-offset: .2em;
+}
+
+main > a,
+button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.8rem;
+    margin: .25rem .4rem .5rem 0;
+    padding: .65rem 1.1rem;
+    border: 0;
+    border-radius: .85rem;
+    background: linear-gradient(120deg, var(--blue), var(--purple));
+    box-shadow: 0 8px 18px rgb(37 99 235 / 20%);
+    color: #fff;
+    font: inherit;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+    transition: box-shadow .18s ease, transform .18s ease;
+}
+
+main > a:hover,
+button:hover {
+    box-shadow: 0 11px 22px rgb(124 58 237 / 28%);
+    transform: translateY(-2px);
+}
+
+main > a:focus-visible,
+button:focus-visible,
+header nav a:focus-visible,
+input:focus-visible {
+    outline: 3px solid #f9a8d4;
+    outline-offset: 3px;
+}
+
+main > ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: .8rem;
+    margin: 1.5rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+main > ul li {
+    padding: 1rem 1.15rem;
+    border: 1px solid #e0e7ff;
+    border-radius: 1rem;
+    background: linear-gradient(135deg, #f8faff, #fff);
+    color: var(--muted);
+}
+
+main > ul li a {
+    color: var(--ink);
+    font-size: 1.05rem;
+    text-decoration: none;
+}
+
+main > ul li a:hover {
+    color: var(--purple);
+    text-decoration: underline;
+}
+
+form {
+    max-width: 38rem;
+}
+
+label {
+    display: block;
+    margin-top: 1rem;
+    color: var(--ink);
+    font-size: .92rem;
+    font-weight: 750;
+}
+
+input,
+select,
+button {
+    font: inherit;
+}
+
+input,
+select {
+    width: 100%;
+    min-height: 3rem;
+    margin-top: .35rem;
+    padding: .7rem .85rem;
+    border: 1px solid #cbd5e1;
+    border-radius: .8rem;
+    background: #f8fafc;
+    color: var(--ink);
+    transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--blue);
+    outline: 0;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgb(37 99 235 / 12%);
+}
+
+button {
+    margin-top: 1.2rem;
+}
+
+.status,
+.error {
+    padding: .85rem 1rem;
+    border-radius: .85rem;
+    font-weight: 650;
+}
+
+.status {
+    border: 1px solid #a7f3d0;
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.error {
+    border: 1px solid #fecdd3;
+    background: #fff1f2;
+    color: #be123c;
+}
+
+.students-pagination {
+    margin-top: 1.5rem;
+}
+
+.students-pagination nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+.students-pagination a,
+.students-pagination span[aria-current="page"] span {
+    display: inline-flex;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    padding: .4rem .7rem;
+    border: 1px solid var(--line);
+    border-radius: .7rem;
+    background: #fff;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.students-pagination a:hover,
+.students-pagination span[aria-current="page"] span {
+    border-color: var(--blue);
+    background: #eff6ff;
+    color: var(--blue);
+}
+
+.students-pagination svg {
+    width: 1rem;
+    height: 1rem;
+    vertical-align: middle;
+}
+
+footer {
+    padding: 1rem .25rem;
+    color: var(--muted);
+    font-size: .9rem;
+    font-weight: 650;
+    text-align: center;
+}
+
+@media (max-width: 34rem) {
+    body {
+        padding-block: 1rem;
+    }
+
+    header nav {
+        border-radius: 1rem;
+    }
+
+    header nav a {
+        padding: .6rem .75rem;
+    }
+
+    main {
+        margin-block: 1.25rem;
+        border-radius: 1.25rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
+

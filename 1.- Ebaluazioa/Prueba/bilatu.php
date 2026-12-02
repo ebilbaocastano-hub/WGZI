@@ -41,7 +41,7 @@ if (isset($_POST["bidali"])) {
     $aurkituta = false;
 
     foreach ($series as $serie) {
-        if (stripos($serie['izenburua'], $serie_izenburua) !== false) {
+        if (str_contains($serie['izenburua'], $serie_izenburua) !== false) {
             $aurkituta = true;
             $egoera = $serie['amaituta'] ? "Bukatuta" : "Martxan";
             echo"<br>";
