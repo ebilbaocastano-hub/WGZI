@@ -3,9 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Teacher;
-use App\Models\Module;
 use Illuminate\Http\Request;
-
 
 class TeacherController extends Controller
 {
@@ -14,9 +12,9 @@ class TeacherController extends Controller
      */
     public function index()
     {
-        $modules = Module::orderBy('name')->get();
+        $teachers = Teacher::orderBy('name')->paginate(10);
 
-        return view('modules.index', compact('modules'));
+        return view('teachers.index', compact('teachers'));
     }
 
     /**
@@ -24,7 +22,7 @@ class TeacherController extends Controller
      */
     public function create()
     {
-        //
+        return view('teachers.create');
     }
 
     /**
@@ -40,7 +38,7 @@ class TeacherController extends Controller
      */
     public function show(Teacher $teacher)
     {
-        //
+        return view('teachers.show', compact('teacher'));
     }
 
     /**
