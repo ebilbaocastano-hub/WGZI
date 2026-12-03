@@ -12,7 +12,7 @@ class ModuleController extends Controller
      */
     public function index()
     {
-        $modules = Module::with('teacher')->orderBy('name')->get();
+        $modules = Module::with('teacher')->orderBy('name')->paginate(10);
 
         return view('modules.index', compact('modules'));
     }
@@ -22,7 +22,7 @@ class ModuleController extends Controller
      */
     public function create()
     {
-        //
+        return view('modules.create');
     }
 
     /**
@@ -30,7 +30,16 @@ class ModuleController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+        'name' => ['required', 'string', 'max:100'],
+        'code' => ['required', 'string', 'max:10'],
+        'teacher_id' => ['required', 'exists:teachers,id'],
+        ]);
+
+    
+        Module::create($validated);
+
+        return redirect()->route('modules.index')->with('status', 'Modulua gorde da.');
     }
 
     /**
@@ -38,7 +47,7 @@ class ModuleController extends Controller
      */
     public function show(Module $module)
     {
-        //
+        return view('modules.show', compact('module'));
     }
 
     /**
@@ -46,7 +55,7 @@ class ModuleController extends Controller
      */
     public function edit(Module $module)
     {
-        //
+        return view('modules.edit', compact('module'));
     }
 
     /**
@@ -54,7 +63,23 @@ class ModuleController extends Controller
      */
     public function update(Request $request, Module $module)
     {
-        //
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'code' => ['required', 'string', 'max:10'],
+            'teacher_id' => ['required', 'exists:teachers,id'],
+        ]);
+
+        $module->update($validated);
+
+        return to_route('modules.index')->with('status', 'Modulua eguneratu da.');
+    }
+
+    /**
+     * Show the form for deleting the specified resource. Is an advisory page to confirm the deletion of a student.
+     */
+    public function delete(Module $module)
+    {
+        return view('modules.delete', compact('module'));
     }
 
     /**
@@ -62,6 +87,8 @@ class ModuleController extends Controller
      */
     public function destroy(Module $module)
     {
-        //
+        $module->delete();
+
+        return to_route('modules.index')->with('status', 'Modulua ezabatu da.');
     }
 }

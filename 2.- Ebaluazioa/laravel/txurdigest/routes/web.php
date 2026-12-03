@@ -29,7 +29,12 @@ Route::get('/students/{student}/delete', [StudentController::class, 'delete'])->
 
 Route::resource('students', StudentController::class);
 
+Route::get('/teachers/{teacher}/delete', [TeacherController::class, 'delete'])->name('teachers.delete');
+
 Route::resource('teachers', TeacherController::class);
 
+Route::get('/modules/{module}/delete', [ModuleController::class, 'delete'])->name('modules.delete');
+
 Route::resource('modules', ModuleController::class);
+
 
